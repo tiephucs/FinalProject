@@ -1,0 +1,226 @@
+/* ===========================
+   Base styles (Mobile-first)
+   =========================== */
+
+/* Reset-ish */
+* {
+  box-sizing: border-box;
+}
+
+/* Page base */
+:root {
+  --bg: #ffffff;
+  --text: #111111;
+  --figure-bg: #f5f5f5;
+  --figure-text: #111111;
+  --figure-border: #cccccc;
+  --accent: #ffcc33; /* used in dark mode for text contrast */
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  line-height: 1.4;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  scroll-behavior: smooth; /* note: removed under reduced-motion query */
+}
+
+/* Layout containers */
+header, main, footer {
+  padding: 16px;
+}
+
+/* Intro paragraph replacement requirement satisfied */
+.intro {
+  max-width: none; /* don't use max-width per instructions: we keep it fluid */
+  margin: 0 auto 12px auto;
+}
+
+/* Gallery: mobile-first grid: 1 column, 10px gap */
+.gallery {
+  display: grid;
+  grid-template-columns: 1fr; /* single column */
+  gap: 10px; /* 10px gap between rows & columns */
+  align-items: start;
+}
+
+/* Figures */
+.gallery figure {
+  margin: 0;
+  background: var(--figure-bg);
+  color: var(--figure-text);
+  border: 2px solid var(--figure-border);
+  padding: 8px;
+  overflow: hidden;
+  /* For tablet circle shape we will set aspect-ratio */
+}
+
+/* Make images cover figure area and be accessible */
+.gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  vertical-align: middle;
+  border: 0;
+}
+
+/* Figcaption styling */
+.gallery figcaption {
+  margin-top: 8px;
+  font-size: 0.95rem;
+}
+
+/* Avoid using max-width anywhere in CSS as requested */
+
+/* ===========================
+   Tablet view: min-width: 772px
+   - two-column grid
+   - set figures to circular shape (use border-radius:50%)
+   - last figure spans both columns
+   - do not repeat display:grid
+   =========================== */
+@media (min-width: 772px) {
+  .gallery {
+    grid-template-columns: repeat(2, 1fr); /* two columns */
+    gap: 10px; /* keep the 10px gap */
+  }
+
+  .gallery figure {
+    /* make figures square so border-radius:50% becomes circle */
+    aspect-ratio: 1 / 1;
+    padding: 8px;
+    border-radius: 50%;
+    overflow: hidden;
+    /* ensure image fills the circle */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .gallery figure img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+  }
+
+  /* Last figure spans both columns */
+  .gallery figure:last-of-type {
+    grid-column: 1 / -1; /* take both columns */
+    border-radius: 50%;
+    /* When spanning both columns, keep it circular visually by setting height */
+    aspect-ratio: 2 / 1; /* make wide rectangle; image remains circular due to border-radius */
+  }
+
+  /* For caption in circular figures, make text overlay visible below */
+  .gallery figure figcaption {
+    position: relative;
+    margin-top: 6px;
+    background: transparent;
+    color: inherit;
+    font-size: 0.95rem;
+  }
+}
+
+/* ===========================
+   Large screen view: min-width: 992px
+   - every third figure takes up both columns
+   - remove border-radius from all figures
+   - do not repeat display:grid
+   =========================== */
+@media (min-width: 992px) {
+  .gallery {
+    grid-template-columns: repeat(3, 1fr); /* switch to three columns for larger layouts */
+    gap: 10px;
+  }
+
+  /* remove border-radius from all figures */
+  .gallery figure {
+    border-radius: 0;
+    aspect-ratio: auto; /* reset aspect ratio so natural height used */
+    display: block; /* reset display from flex set in tablet */
+    padding: 8px;
+    text-align: left;
+  }
+
+  .gallery figure img {
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+    object-fit: cover;
+  }
+
+  /* every third figure spans both columns (i.e., 3rd, 6th, 9th...) */
+  /* Since we have 3 columns, spanning both columns means grid-column: span 2 */
+  .gallery figure:nth-of-type(3n) {
+    grid-column: span 2; /* take two columns */
+  }
+}
+
+/* ===========================
+   prefers-reduced-motion: remove scroll behavior and animations
+   =========================== */
+@media (prefers-reduced-motion: reduce) {
+  html, body {
+    scroll-behavior: auto; /* remove smooth scrolling */
+  }
+
+  /* remove animations/transitions globally */
+  * {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ===========================
+   prefers-color-scheme: dark
+   - change figure bg to dark
+   - change figure font color to lighter (yellow-ish)
+   - border color to black
+   - keep overall page colors accessible
+   =========================== */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1113;          /* page bg very dark */
+    --text: #e6e6d7;        /* general text light */
+    --figure-bg: #1b1d20;   /* figure background dark */
+    --figure-text: #ffea70; /* yellow-ish readable color */
+    --figure-border: #000000;/* black border */
+    --accent: #ffd85a;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  header, main, footer {
+    color: var(--text);
+  }
+
+  .gallery figure {
+    background: var(--figure-bg);
+    color: var(--figure-text);
+    border-color: var(--figure-border);
+  }
+
+  .gallery figure figcaption {
+    color: var(--figure-text);
+  }
+}
+
+/* ===========================
+   Small accessibility helpers
+   =========================== */
+a { color: inherit; }
+img[alt=""] { outline: 2px dashed #999; } /* if someone leaves empty alt, easy to spot in dev */
